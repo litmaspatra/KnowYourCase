@@ -5,6 +5,16 @@ plugins {
     id 'kotlin-kapt'
 }
 
+// Backend API key: never committed. Set KNC_API_KEY in local.properties (gitignored)
+// or as an environment variable / CI secret named KNC_API_KEY.
+def kncApiKey = System.getenv("KNC_API_KEY") ?: ""
+def localProps = rootProject.file("local.properties")
+if (kncApiKey.isEmpty() && localProps.exists()) {
+    def props = new Properties()
+    localProps.withInputStream { props.load(it) }
+    kncApiKey = props.getProperty("KNC_API_KEY", "")
+}
+
 android {
     namespace 'com.knowyourcase.app'
     compileSdk 34
@@ -16,7 +26,8 @@ android {
         versionCode 4
         versionName "1.1.0"
 
-        buildConfigField "String", "BASE_URL", '"https://knc-backend.kartik.blitz.cloud"'
+        buildConfigField "String", "BASE_URL", '"https://p01--knc-backend--jjn4xp8s7yjh.code.run"'
+        buildConfigField "String", "API_KEY", '"' + kncApiKey.replace('"', '') + '"'
     }
 
     buildTypes {
