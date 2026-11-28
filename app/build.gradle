@@ -15,6 +15,9 @@ if (kncApiKey.isEmpty() && localProps.exists()) {
     kncApiKey = props.getProperty("KNC_API_KEY", "")
 }
 
+// Release signing: values come from the environment only (never committed).
+def kncKeystore = System.getenv("KNC_KEYSTORE_FILE")
+
 android {
     namespace 'com.knowyourcase.app'
     compileSdk 34
@@ -23,15 +26,29 @@ android {
         applicationId "com.knowyourcase.app"
         minSdk 26
         targetSdk 34
-        versionCode 4
-        versionName "1.1.0"
+        versionCode 5
+        versionName "1.1.1"
 
         buildConfigField "String", "BASE_URL", '"https://p01--knc-backend--jjn4xp8s7yjh.code.run"'
         buildConfigField "String", "API_KEY", '"' + kncApiKey.replace('"', '') + '"'
     }
 
+    signingConfigs {
+        if (kncKeystore) {
+            release {
+                storeFile file(kncKeystore)
+                storePassword System.getenv("KNC_STORE_PASSWORD")
+                keyAlias System.getenv("KNC_KEY_ALIAS")
+                keyPassword System.getenv("KNC_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (kncKeystore) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled true
             shrinkResources true
             ndk {

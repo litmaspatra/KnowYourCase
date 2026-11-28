@@ -1,10 +1,9 @@
 name: Build and release KnowYourCase v1.1.0
 
+# Manual only. Releases are built and signed locally and uploaded by hand, so a push
+# must never delete and recreate a release (that would hide newer versions from the
+# in-app update check, which reads the "latest" GitHub release).
 on:
-  push:
-    branches:
-      - main
-      - legal-hindi-v1.1.0
   workflow_dispatch:
 
 permissions:
